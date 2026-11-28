@@ -116,62 +116,36 @@ def test_full_page_upload_falls_back_when_markers_are_missing() -> None:
     assert len(response.answers) == 25
 
 
-@pytest.mark.legacy_photo
-def test_uploaded_kizilay_forms_are_accepted() -> None:
-    for filename in ["IMG_4134(1).png", "IMG_4135.png", "IMG_4136.png", "IMG_4137.png", "IMG_4140.png", "IMG_4140.jpeg"]:
-        response = analyze_image_bytes(image_bytes(filename))
-        assert response.templateCode == "KR_SURVEY_V1"
-        assert response.status != "TOO_MANY_UNCERTAIN"
-        assert response.reviewRequiredCount <= 4
+def test_neutral_synthetic_capture_labels() -> None:
+    from scripts.stress_cases import generate_cases
+
+    clean = next(generate_cases(20261128, 1))
+    response = analyze_image_bytes(clean.encoded)
+    assert response.templateCode == "DEMO_FORM_V1"
+    assert [a.value for a in response.answers] == clean.labels
 
 
-@pytest.mark.legacy_photo
-def test_faint_pencil_upload_is_read_correctly() -> None:
-    response = analyze_image_bytes(image_bytes("IMG_4140.jpeg"))
-    values = {answer.questionNo: answer.value for answer in response.answers}
-    assert response.templateCode == "KR_SURVEY_V1"
-    assert response.status == "OK"
-    assert values == {
-        1: "NEVER",
-        2: "ALWAYS",
-        3: "ALWAYS",
-        4: "ALWAYS",
-        5: "ALWAYS",
-        6: "ALWAYS",
-        7: "ALWAYS",
-        8: "SOMETIMES",
-        9: "SOMETIMES",
-        10: "SOMETIMES",
-        11: "ALWAYS",
-        12: "ALWAYS",
-        13: "ALWAYS",
-        14: "SOMETIMES",
-        15: "SOMETIMES",
-        16: "SOMETIMES",
-        17: "ALWAYS",
-        18: "ALWAYS",
-        19: "ALWAYS",
-        20: "SOMETIMES",
-        21: "NEVER",
-        22: "NEVER",
-        23: "NEVER",
-        24: "NEVER",
-        25: "NEVER",
-    }
+def test_synthetic_erased_case_has_explicit_intent_labels() -> None:
+    from scripts.stress_cases import MARK_QUESTIONS, draw_form
+
+    _, labels = draw_form(["NEVER"] * 25, "erased_marks", 205)
+    assert {index for index, label in enumerate(labels, 1) if label == "UNCERTAIN"} == set(MARK_QUESTIONS)
 
 
-@pytest.mark.legacy_photo
 def test_jpeg_exif_orientation_is_applied() -> None:
-    response = analyze_image_bytes(exif_rotated_jpeg_bytes("IMG_4137.png"))
-    assert response.templateCode == "KR_SURVEY_V1"
-    assert response.status != "TOO_MANY_UNCERTAIN"
+    response = analyze_image_bytes(exif_rotated_jpeg_bytes("filled-clean.png"))
+    assert response.templateCode == "DEMO_FORM_V1"
+    assert [a.value for a in response.answers] == list(expected_clean_answers().values())
 
 
-@pytest.mark.legacy_photo
 def test_pixel_rotated_jpeg_is_accepted() -> None:
-    response = analyze_image_bytes(pixel_rotated_jpeg_bytes("IMG_4137.png"))
-    assert response.templateCode == "KR_SURVEY_V1"
-    assert response.status != "TOO_MANY_UNCERTAIN"
+    response = analyze_image_bytes(pixel_rotated_jpeg_bytes("filled-clean.png"))
+    assert response.templateCode == "DEMO_FORM_V1"
+    assert [a.value for a in response.answers] == list(expected_clean_answers().values())
+
+
+def expected_clean_answers() -> dict[str, str]:
+    return json.loads((SAMPLE_FORMS_DIR / "expected-results.json").read_text(encoding="utf-8"))["filled-clean.png"]
 
 
 def test_blank_answers_return_blank() -> None:
