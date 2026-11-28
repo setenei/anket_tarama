@@ -23,7 +23,7 @@ RIGHT_X = 1340
 OPTION_OFFSETS = {"NEVER": 360, "SOMETIMES": 585, "ALWAYS": 810}
 START_Y = 820
 ROW_GAP = 145
-LABELS = {"NEVER": "Hicbir zaman", "SOMETIMES": "Bazen", "ALWAYS": "Her zaman"}
+LABELS = {"NEVER": "Never", "SOMETIMES": "Sometimes", "ALWAYS": "Always"}
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -76,9 +76,9 @@ def draw_blank() -> Image.Image:
     image = Image.new("RGB", (PAGE_W, PAGE_H), "white")
     draw = ImageDraw.Draw(image)
     draw_markers(draw)
-    draw.text((260, 230), "Turk Kizilay Demo Anket Formu", fill="black", font=font(62))
-    draw.text((260, 325), "Daireleri kursun kalemle tamamen doldurun. Kisisel bilgi yazmayin.", fill="black", font=font(36))
-    draw.text((260, 430), "Secenekler", fill="black", font=font(34))
+    draw.text((260, 230), "Synthetic OMR Demo Form", fill="black", font=font(62))
+    draw.text((260, 325), "Generated data and placeholder questions", fill="black", font=font(36))
+    draw.text((260, 430), "Answer choices", fill="black", font=font(34))
 
     for column_x in (LEFT_X, RIGHT_X):
         for key, offset in OPTION_OFFSETS.items():
@@ -87,7 +87,7 @@ def draw_blank() -> Image.Image:
 
     for question_no in range(1, QUESTION_COUNT + 1):
         column_x, y = question_position(question_no)
-        draw.text((column_x, y - 24), f"{question_no}. Soru metni", fill="black", font=font(32))
+        draw.text((column_x, y - 24), f"{question_no}. Question", fill="black", font=font(32))
         for offset in OPTION_OFFSETS.values():
             cx = column_x + offset
             draw.ellipse((cx - RADIUS, y - RADIUS, cx + RADIUS, y + RADIUS), outline="black", width=6)
@@ -204,7 +204,7 @@ def save_all() -> None:
         "filled-faint-marks.png": {str(k): v for k, v in clean_answers.items()},
         "filled-erased-mark.png": {str(k): v for k, v in clean_answers.items()},
     }
-    (SAMPLES / "expected-results.json").write_text(json.dumps(expected, ensure_ascii=False, indent=2), encoding="utf-8")
+    (SAMPLES / "expected-results.json").write_text(json.dumps(expected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

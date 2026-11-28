@@ -107,42 +107,25 @@ Docker Compose is an alternative for local development. Run `docker compose up -
 
 ## 9. Experimental Evaluation
 
-The [evaluation script](backend/scripts/evaluate_synthetic_forms.py) runs the public analyzer against eight generated images. Seven have question-level labels. The perspective and shadow cases inherit the clean form's labels because the generator transforms the same filled sheet. The blur case is a separate image quality probe. The script counts exact answer and status matches, review true/false positives and false negatives, and groups label mismatches by expected and observed outcome. A rejected labeled form contributes missed answers. Timing includes image decoding and analysis but excludes file reading, network, and UI time.
+The original [fixture report](docs/synthetic-evaluation.json) recorded **175/175** question matches across seven labeled synthetic forms, with per-image medians of 1.82–2.28 s. A separate blurred input was rejected.
 
-| Outcome | Observed result |
-| --- | --- |
-| Exact answers or statuses | 175/175 across seven labeled synthetic forms |
-| Ambiguity detection | 1 true positive, 0 false positives, 0 false negatives. The single positive is a double mark. |
-| Blur probe | `IMAGE_BLURRY` |
-| Per-image median analysis time | 1.82–2.28 s for labeled cases. Blur rejection median was 180.3 ms. |
-
-The [full JSON report](docs/synthetic-evaluation.json) records the Windows environment, package versions, three timings per case summarized by median and nearest-rank p95, and any mismatches. With three repeats, p95 is the maximum observed time. Repeat runs measure latency and check output stability. They add no extra labeled questions. This small, related set measures fixture behavior and gives no estimate of accuracy on independent field data.
-
-To reproduce the report and illustration, activate the Python environment and run from `backend/`.
-
-```bash
-python -m scripts.evaluate_synthetic_forms --repeats 3 \
-  --json ../docs/synthetic-evaluation.json --demo ../docs/synthetic-results.png
-```
-
-The repository includes the [fixture generator](backend/scripts/generate_sample_forms.py). Running `python -m scripts.generate_sample_forms` overwrites generated forms and template metadata. Use a separate checkout for regeneration because the selected fonts can differ by platform.
+The [seeded stress evaluation](docs/EXPERIMENTS.md) covers 147 synthetic inputs with three configured levels per condition. With rejections included, it recorded **80.54% question exact accuracy** and **65.31% form exact accuracy**. Six inputs were rejected and 45 analyzed forms contained errors. The experiment notes include metric definitions, reconstruction commands, confusion counts, severity plots, runtimes, and failure examples. Both studies are synthetic.
 
 ## 10. Testing
 
 | Scope | Command |
 | --- | --- |
-| Synthetic backend tests and API | From `backend/`, run `python -m pytest -q -m "not legacy_photo"`. |
-| All backend tests, including the legacy photograph regressions | From `backend/`, run `python -m pytest -q` in an authorized private working copy. |
+| Backend and API | From `backend/`, run `python -m pytest -q`. |
 | Frontend regression suite | From `frontend/`, run `npm ci` and `npm test`. |
 | Frontend production build | From `frontend/`, run `npm run build`. |
 
-The backend suite covers quality and upload errors, synthetic marks and blanks, fallback registration, storage lifecycle, and separate legacy photograph regressions. The frontend suite uses mocked API and browser interfaces for scanning, cancellation, review, confirmation, and preview flows. On Windows with Python 3.14.2 and Node.js 24, all 22 backend tests and all 11 frontend tests passed. The frontend production build also passed. CI runs the synthetic backend tests, frontend tests, and build.
+The backend suite uses synthetic fixtures for mark recognition, EXIF and pixel rotation, fallback registration, quality and upload errors, and form storage. The frontend suite mocks the API and browser interfaces. The verified Windows run passed 22 backend and 11 frontend tests, and the production build passed. CI runs both suites and the frontend build.
 
 ## 11. Known Limitations
 
 - Recognition depends on fixed layouts and hand-tuned thresholds. Large crops, severe shadows, clutter, local page curvature, and small or faint marks can cause rejection or incorrect registration.
 - Whole-image brightness and sharpness gates cannot locate local blur or dark regions. The page-bounds fallback can accept a crop with a similar aspect ratio even if it is poorly aligned.
-- Review scores are uncalibrated. The benchmark contains one double mark and no independently annotated uncertain marks. The available synthetic variants share a base form and layout.
+- Review scores are uncalibrated. The original fixture series has one double mark. The stress suite adds operational labels for generated double and canceled marks on one shared layout.
 - The local demo has unauthenticated form history and deletion routes. It has no multi-user isolation. The browser keeps up to 20 answer sequences in local storage for the duplicate check. Use synthetic data and keep real survey images, local records, and logs out of the demo and its documentation.
 - The upload handler caps bytes read by the application after multipart parsing. Production deployment would require independent request and resource limits.
 
