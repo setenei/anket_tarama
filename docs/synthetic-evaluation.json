@@ -6,7 +6,7 @@
     "opencv": "4.14.0",
     "opencv_threads": 8,
     "numpy": "2.5.5",
-    "pillow": "11.3.0"
+    "pillow": "13.0.0"
   },
   "repeats_per_image": 3,
   "counts": {
@@ -24,24 +24,24 @@
       "review_count": 0,
       "labeled_questions": 25,
       "mismatches": [],
-      "median_ms": 2536.0,
-      "p95_ms": 2752.3
+      "median_ms": 1816.3,
+      "p95_ms": 1888.3
     },
     "filled-with-blanks.png": {
       "form_outcome": "OK",
       "review_count": 0,
       "labeled_questions": 25,
       "mismatches": [],
-      "median_ms": 2808.0,
-      "p95_ms": 3115.2
+      "median_ms": 2278.7,
+      "p95_ms": 2469.7
     },
     "filled-double-mark.png": {
       "form_outcome": "REVIEW_REQUIRED",
       "review_count": 1,
       "labeled_questions": 25,
       "mismatches": [],
-      "median_ms": 3445.7,
-      "p95_ms": 3968.2,
+      "median_ms": 2106.0,
+      "p95_ms": 2183.3,
       "question_7_observed": "DOUBLE_MARK"
     },
     "filled-faint-marks.png": {
@@ -49,40 +49,40 @@
       "review_count": 0,
       "labeled_questions": 25,
       "mismatches": [],
-      "median_ms": 3335.8,
-      "p95_ms": 3388.1
+      "median_ms": 2113.3,
+      "p95_ms": 2191.3
     },
     "filled-erased-mark.png": {
       "form_outcome": "OK",
       "review_count": 0,
       "labeled_questions": 25,
       "mismatches": [],
-      "median_ms": 2937.0,
-      "p95_ms": 4652.0
+      "median_ms": 2095.2,
+      "p95_ms": 2128.2
     },
     "filled-perspective.png": {
       "form_outcome": "OK",
       "review_count": 0,
       "labeled_questions": 25,
       "mismatches": [],
-      "median_ms": 3824.0,
-      "p95_ms": 4682.9
+      "median_ms": 1916.9,
+      "p95_ms": 2052.4
     },
     "filled-shadow.png": {
       "form_outcome": "OK",
       "review_count": 0,
       "labeled_questions": 25,
       "mismatches": [],
-      "median_ms": 2610.8,
-      "p95_ms": 2676.5
+      "median_ms": 2090.1,
+      "p95_ms": 2249.6
     },
     "filled-blurry.png": {
       "form_outcome": "IMAGE_BLURRY",
       "review_count": null,
       "labeled_questions": 0,
       "mismatches": [],
-      "median_ms": 229.0,
-      "p95_ms": 238.2
+      "median_ms": 180.3,
+      "p95_ms": 193.5
     }
   }
 }

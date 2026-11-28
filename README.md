@@ -21,7 +21,7 @@ The implementation is in [`backend/app/omr.py`](backend/app/omr.py). Default thr
 | Morphology and contours | One iteration of 3 × 3 morphological closing (dilation followed by erosion) augments each original marker mask. The code extracts external contours, filters by area, bounding-box aspect and fill ratio, merges nearby centers, and ranks candidate quadrilaterals using geometry. The page fallback uses the image bounds for a page-like crop or tests large contour polygons for four corners. |
 | Perspective correction | Four ordered point correspondences determine a projective homography, with `(u,v,1) ∝ H(x,y,1)` in homogeneous coordinates. OpenCV estimates the matrix and resamples the image onto the 2480 × 3508 template plane. Correspondences come from fiducial centers or page corners. |
 | Mark density | For each bubble, the code compares the central disk with the median darkness of an outer annulus. It normalizes the difference against the remaining darkness range and clips it to [0, 1]. The final density is 0.55 × the fraction of normalized pixels above 0.10 plus 0.45 × the mean of the darkest 20%. |
-| Decisions and confidence | Defaults classify two or more options at density ≥ 0.34 as a double mark and a top density below 0.23 as blank. The remaining marks are uncertain if the top density is below 0.25 or the leading margin is below 0.07. Per-answer confidence uses status-specific formulas. Form confidence averages the answer scores with weights 1.00 for accepted marks, 0.90 for blanks, 0.50 for uncertain marks, and 0.35 for double marks. These are heuristic scores. |
+| Decisions and confidence | Defaults classify two or more options at density ≥ 0.34 as a double mark and a top density below 0.23 as blank. The remaining marks are uncertain if the top density is below 0.25 or the leading margin is below 0.07. Per-answer confidence uses status-specific formulas. Form confidence averages each answer score multiplied by a status weight of 1.00 for accepted marks, 0.90 for blanks, 0.50 for uncertain marks, and 0.35 for double marks. These are heuristic scores. |
 
 The analyzer compares four right-angle orientations across the supported templates. It selects the result with the highest form confidence, with fewer unresolved answers as a tie-breaker. The legacy layout also tries predefined offsets for its right column. The algorithm uses fixed templates and classical image processing.
 
@@ -64,7 +64,7 @@ flowchart LR
     Proxy <--> API
     API -->|Analyze uploaded bytes| OMR
     API -->|Serve demo samples| Fixtures
-    API <--> |Save, list, read, delete| DB
+    API <-->|Save, list, read, delete| DB
 ```
 
 The [browser interface](frontend/app/page.tsx) accepts camera captures, file uploads, and demo images. It displays unresolved marks for manual correction, prompts on blanks, and uses a browser-local answer similarity check for possible duplicates. The [API](backend/app/main.py) analyzes uploads and exposes separate form storage routes. The [SQLite store](backend/app/database.py) persists answer records and metadata. The application does not save uploaded image files as form records.
@@ -114,7 +114,7 @@ The [evaluation script](backend/scripts/evaluate_synthetic_forms.py) runs the pu
 | Exact answers or statuses | 175/175 across seven labeled synthetic forms |
 | Ambiguity detection | 1 true positive, 0 false positives, 0 false negatives. The single positive is a double mark. |
 | Blur probe | `IMAGE_BLURRY` |
-| Per-image median analysis time | 2.54–3.82 s for labeled cases. Blur rejection median was 229 ms. |
+| Per-image median analysis time | 1.82–2.28 s for labeled cases. Blur rejection median was 180.3 ms. |
 
 The [full JSON report](docs/synthetic-evaluation.json) records the Windows environment, package versions, three timings per case summarized by median and nearest-rank p95, and any mismatches. With three repeats, p95 is the maximum observed time. Repeat runs measure latency and check output stability. They add no extra labeled questions. This small, related set measures fixture behavior and gives no estimate of accuracy on independent field data.
 
@@ -136,14 +136,14 @@ The repository includes the [fixture generator](backend/scripts/generate_sample_
 | Frontend regression suite | From `frontend/`, run `npm ci` and `npm test`. |
 | Frontend production build | From `frontend/`, run `npm run build`. |
 
-The backend suite covers quality and upload errors, synthetic marks and blanks, fallback registration, storage lifecycle, and separate legacy photograph regressions. The frontend suite uses mocked API and browser interfaces for scanning, cancellation, review, confirmation, and preview flows. CI runs the synthetic backend tests, frontend tests, and build.
+The backend suite covers quality and upload errors, synthetic marks and blanks, fallback registration, storage lifecycle, and separate legacy photograph regressions. The frontend suite uses mocked API and browser interfaces for scanning, cancellation, review, confirmation, and preview flows. On Windows with Python 3.14.2 and Node.js 24, all 22 backend tests and all 11 frontend tests passed. The frontend production build also passed. CI runs the synthetic backend tests, frontend tests, and build.
 
 ## 11. Known Limitations
 
 - Recognition depends on fixed layouts and hand-tuned thresholds. Large crops, severe shadows, clutter, local page curvature, and small or faint marks can cause rejection or incorrect registration.
 - Whole-image brightness and sharpness gates cannot locate local blur or dark regions. The page-bounds fallback can accept a crop with a similar aspect ratio even if it is poorly aligned.
 - Review scores are uncalibrated. The benchmark contains one double mark and no independently annotated uncertain marks. The available synthetic variants share a base form and layout.
-- The local demo has unauthenticated form history and deletion routes. It has no multi-user isolation. Use synthetic data and keep real survey images, local records, and logs out of the demo and its documentation.
+- The local demo has unauthenticated form history and deletion routes. It has no multi-user isolation. The browser keeps up to 20 answer sequences in local storage for the duplicate check. Use synthetic data and keep real survey images, local records, and logs out of the demo and its documentation.
 - The upload handler caps bytes read by the application after multipart parsing. Production deployment would require independent request and resource limits.
 
 ## 12. Future Research Directions
