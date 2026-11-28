@@ -26,6 +26,7 @@ OPTION_ORDER = ("NEVER", "SOMETIMES", "ALWAYS")
 
 
 def analyze_image_bytes(image_bytes: bytes) -> AnalyzeResponse:
+    """Select the best template reading across right-angle image rotations."""
     if not image_bytes or len(image_bytes) > MAX_UPLOAD_BYTES:
         raise OmrError("INVALID_FILE")
 
@@ -78,6 +79,7 @@ def _analyze_template(image: np.ndarray, template: dict[str, Any]) -> tuple[dict
 
 
 def _analysis_score(candidate: tuple[dict[str, Any], list[AnswerResult], int, int]) -> tuple[float, int]:
+    """Rank readings by form confidence, then by fewer unresolved answers."""
     _, answers, _, _ = candidate
     review_required_count = sum(1 for answer in answers if answer.status in {"DOUBLE_MARK", "UNCERTAIN"})
     return (_form_confidence(answers), -review_required_count)
@@ -115,6 +117,7 @@ def _validate_quality(image: np.ndarray) -> None:
 
 
 def _warp_to_template(image: np.ndarray, template: dict[str, Any]) -> np.ndarray:
+    """Register the image using marker centers or the page boundary."""
     marker_size = float(template["markerSize"])
     marker_margin = float(template["markerMargin"])
     page_width = float(template["pageWidth"])
@@ -360,6 +363,7 @@ def _has_consistent_edges(points: np.ndarray) -> bool:
 
 
 def _find_page_corners(image: np.ndarray, target_aspect: float) -> np.ndarray:
+    """Use the image bounds for page-like crops, then try contour detection."""
     height, width = image.shape[:2]
     aspect = width / max(height, 1)
     if abs(aspect - target_aspect) / target_aspect <= 0.18:
@@ -412,6 +416,7 @@ def _order_points(points: np.ndarray) -> np.ndarray:
 
 
 def _read_answers(warped: np.ndarray, template: dict[str, Any]) -> list[AnswerResult]:
+    """Compare the standard reading with a template-specific correction when available."""
     gray = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
     answers = _read_answers_from_gray(gray, template)
     if template.get("templateCode") == "KR_SURVEY_V1":
@@ -464,6 +469,7 @@ def _shift_box(box: dict[str, int], dx: int, dy: int) -> dict[str, int]:
 
 
 def _mark_density(gray: np.ndarray, box: dict[str, int]) -> float:
+    """Score center darkness relative to the surrounding paper in the same bubble."""
     x, y, width, height = int(box["x"]), int(box["y"]), int(box["width"]), int(box["height"])
     roi = gray[y : y + height, x : x + width]
     if roi.size == 0:
@@ -490,6 +496,7 @@ def _mark_density(gray: np.ndarray, box: dict[str, int]) -> float:
 
 
 def _decide_question(question_no: int, densities: dict[str, float]) -> AnswerResult:
+    """Classify a question using threshold and score separation rules."""
     ranked = sorted(densities.items(), key=lambda item: item[1], reverse=True)
     top_option, top_density = ranked[0]
     second_density = ranked[1][1]
@@ -517,6 +524,7 @@ def _double_confidence(ranked: list[tuple[str, float]]) -> float:
 
 
 def _form_confidence(answers: list[AnswerResult]) -> float:
+    """Average the per-answer confidence scores with status-dependent weights."""
     if not answers:
         return 0.0
     score = 0.0

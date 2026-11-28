@@ -1,0 +1,16 @@
+.git
+**/.venv
+**/venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/.next
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+backend/uvicorn*.err
+frontend/next.err
+backend/data
+sample-forms/private

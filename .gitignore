@@ -1,14 +1,37 @@
-backend/.venv/
-backend/.pytest_cache/
-backend/server.log
-backend/server.err.log
-backend/data/demo.db
-backend/data/*.db
-backend/data/*.log
-frontend/node_modules/
-frontend/.next/
-frontend/coverage/
-frontend/*.log
-*.pyc
+# Python environments and caches
+.venv/
+venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
+# Node.js dependencies and generated files
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# Logs and local survey data
+*.log
+/backend/uvicorn*.err
+/frontend/next.err
+/backend/data/
+/sample-forms/IMG_*
+/sample-forms/private/
+
+# Desktop and editor artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
