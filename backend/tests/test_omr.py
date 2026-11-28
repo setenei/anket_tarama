@@ -116,6 +116,7 @@ def test_full_page_upload_falls_back_when_markers_are_missing() -> None:
     assert len(response.answers) == 25
 
 
+@pytest.mark.legacy_photo
 def test_uploaded_kizilay_forms_are_accepted() -> None:
     for filename in ["IMG_4134(1).png", "IMG_4135.png", "IMG_4136.png", "IMG_4137.png", "IMG_4140.png", "IMG_4140.jpeg"]:
         response = analyze_image_bytes(image_bytes(filename))
@@ -124,6 +125,7 @@ def test_uploaded_kizilay_forms_are_accepted() -> None:
         assert response.reviewRequiredCount <= 4
 
 
+@pytest.mark.legacy_photo
 def test_faint_pencil_upload_is_read_correctly() -> None:
     response = analyze_image_bytes(image_bytes("IMG_4140.jpeg"))
     values = {answer.questionNo: answer.value for answer in response.answers}
@@ -158,12 +160,14 @@ def test_faint_pencil_upload_is_read_correctly() -> None:
     }
 
 
+@pytest.mark.legacy_photo
 def test_jpeg_exif_orientation_is_applied() -> None:
     response = analyze_image_bytes(exif_rotated_jpeg_bytes("IMG_4137.png"))
     assert response.templateCode == "KR_SURVEY_V1"
     assert response.status != "TOO_MANY_UNCERTAIN"
 
 
+@pytest.mark.legacy_photo
 def test_pixel_rotated_jpeg_is_accepted() -> None:
     response = analyze_image_bytes(pixel_rotated_jpeg_bytes("IMG_4137.png"))
     assert response.templateCode == "KR_SURVEY_V1"

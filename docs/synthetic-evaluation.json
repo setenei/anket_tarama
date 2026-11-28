@@ -1,0 +1,88 @@
+{
+  "runtime": {
+    "system": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "python": "3.14.2",
+    "opencv": "4.14.0",
+    "opencv_threads": 8,
+    "numpy": "2.5.5",
+    "pillow": "11.3.0"
+  },
+  "repeats_per_image": 3,
+  "counts": {
+    "labeled_questions": 175,
+    "exact_matches": 175,
+    "review_tp": 1,
+    "review_fp": 0,
+    "review_fn": 0
+  },
+  "exact_accuracy": 1.0,
+  "error_types": {},
+  "cases": {
+    "filled-clean.png": {
+      "form_outcome": "OK",
+      "review_count": 0,
+      "labeled_questions": 25,
+      "mismatches": [],
+      "median_ms": 2536.0,
+      "p95_ms": 2752.3
+    },
+    "filled-with-blanks.png": {
+      "form_outcome": "OK",
+      "review_count": 0,
+      "labeled_questions": 25,
+      "mismatches": [],
+      "median_ms": 2808.0,
+      "p95_ms": 3115.2
+    },
+    "filled-double-mark.png": {
+      "form_outcome": "REVIEW_REQUIRED",
+      "review_count": 1,
+      "labeled_questions": 25,
+      "mismatches": [],
+      "median_ms": 3445.7,
+      "p95_ms": 3968.2,
+      "question_7_observed": "DOUBLE_MARK"
+    },
+    "filled-faint-marks.png": {
+      "form_outcome": "OK",
+      "review_count": 0,
+      "labeled_questions": 25,
+      "mismatches": [],
+      "median_ms": 3335.8,
+      "p95_ms": 3388.1
+    },
+    "filled-erased-mark.png": {
+      "form_outcome": "OK",
+      "review_count": 0,
+      "labeled_questions": 25,
+      "mismatches": [],
+      "median_ms": 2937.0,
+      "p95_ms": 4652.0
+    },
+    "filled-perspective.png": {
+      "form_outcome": "OK",
+      "review_count": 0,
+      "labeled_questions": 25,
+      "mismatches": [],
+      "median_ms": 3824.0,
+      "p95_ms": 4682.9
+    },
+    "filled-shadow.png": {
+      "form_outcome": "OK",
+      "review_count": 0,
+      "labeled_questions": 25,
+      "mismatches": [],
+      "median_ms": 2610.8,
+      "p95_ms": 2676.5
+    },
+    "filled-blurry.png": {
+      "form_outcome": "IMAGE_BLURRY",
+      "review_count": null,
+      "labeled_questions": 0,
+      "mismatches": [],
+      "median_ms": 229.0,
+      "p95_ms": 238.2
+    }
+  }
+}
