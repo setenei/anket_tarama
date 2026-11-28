@@ -153,14 +153,14 @@ describe("scanner page", () => {
     expect(screen.getByText("Soru 7")).toBeInTheDocument();
   });
 
-  test.skip("shows blank confirmation", async () => {
+  test("shows blank confirmation", async () => {
     const answers = cleanAnalysis().answers.map((answer) =>
       answer.questionNo === 4 ? { ...answer, value: "BLANK", status: "BLANK" } : answer
     );
     mockFetchAnalysis(cleanAnalysis({ blankCount: 1, answers }));
     render(<Page />);
     await uploadImage();
-    expect(await screen.findByText("Bu formda 1 soru boş bırakılmıştır.")).toBeInTheDocument();
+    expect(await screen.findByText("Bu formda 1 soru boş veya çok zayıf işaretli görünüyor.")).toBeInTheDocument();
   });
 
   test("shows success screen", async () => {

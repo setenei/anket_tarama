@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -13,7 +14,13 @@ from app.omr import analyze_image_bytes
 from app.config import MAX_UPLOAD_BYTES, SAMPLE_FORMS_DIR
 
 
-app = FastAPI(title="Kizilay Demo OMR Prototype")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan, title="Kizilay Demo OMR Prototype")
 
 app.add_middleware(
     CORSMiddleware,
@@ -24,11 +31,6 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-def startup() -> None:
-    init_db()
-
-
 @app.post("/api/omr/analyze", response_model=AnalyzeResponse)
 async def analyze(image: UploadFile = File(...), clientRequestId: str = Form(...)) -> AnalyzeResponse:
     if not clientRequestId.strip():
@@ -36,7 +38,7 @@ async def analyze(image: UploadFile = File(...), clientRequestId: str = Form(...
     if image.content_type and not image.content_type.startswith("image/"):
         raise http_error("INVALID_FILE")
 
-    data = await image.read()
+    data = await image.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise http_error("INVALID_FILE", status_code=413)
 
